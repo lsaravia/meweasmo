@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="640" viewBox="0 0 1500 640" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker>
+<marker id="aP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/></marker>
+<marker id="aN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+</defs>
+<rect width="1500" height="640" fill="white"/>
+<rect x="20" y="20" width="470" height="600" rx="10" fill="#fafafa" stroke="#dddddd"/>
+<text x="36" y="52" font-size="22" text-anchor="start" font-weight="bold" fill="#222" >A</text>
+<text x="64" y="52" font-size="19" text-anchor="start" font-weight="bold" fill="#222" >Regional metaweb (multilayer)</text>
+<rect x="510" y="20" width="500" height="600" rx="10" fill="#fafafa" stroke="#dddddd"/>
+<text x="526" y="52" font-size="22" text-anchor="start" font-weight="bold" fill="#222" >B</text>
+<text x="554" y="52" font-size="19" text-anchor="start" font-weight="bold" fill="#222" >Local assembly (continuous time)</text>
+<rect x="1030" y="20" width="450" height="600" rx="10" fill="#fafafa" stroke="#dddddd"/>
+<text x="1046" y="52" font-size="22" text-anchor="start" font-weight="bold" fill="#222" >C</text>
+<text x="1074" y="52" font-size="19" text-anchor="start" font-weight="bold" fill="#222" >Partners modify extinction</text>
+<line x1="140.0" y1="371.0" x2="140.0" y2="281.0" stroke="#444444" stroke-width="2.2"  marker-end="url(#aT)"/>
+<line x1="162.8" y1="382.0" x2="305.7" y2="269.2" stroke="#444444" stroke-width="2.2"  marker-end="url(#aT)"/>
+<line x1="330.0" y1="381.0" x2="330.0" y2="281.0" stroke="#444444" stroke-width="2.2"  marker-end="url(#aT)"/>
+<line x1="159.6" y1="228.7" x2="234.0" y2="147.8" stroke="#444444" stroke-width="2.2"  marker-end="url(#aT)"/>
+<line x1="315.1" y1="225.1" x2="270.9" y2="151.6" stroke="#444444" stroke-width="2.2"  marker-end="url(#aT)"/>
+<path d="M168.3,393.5 Q297.1,389.6 414.8,336.9" fill="none" stroke="#444444" stroke-width="2.2"  marker-end="url(#aT)"/>
+<line x1="169.0" y1="250.0" x2="299.0" y2="250.0" stroke="#c0392b" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#aN)" marker-start="url(#aN)"/>
+<line x1="353.8" y1="393.4" x2="419.6" y2="347.7" stroke="#2e8b57" stroke-width="3"  marker-end="url(#aP)"/>
+<path d="M421.2,313.4 Q378.0,305.3 355.4,267.7" fill="none" stroke="#2e8b57" stroke-width="2.2"  marker-end="url(#aP)" marker-start="url(#aP)"/>
+<circle cx="255" cy="125" r="26" fill="white" stroke="#333" stroke-width="2"/>
+<text x="255" y="130" font-size="14" text-anchor="middle" font-weight="bold" fill="#222" >P</text>
+<text x="255" y="91" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#555" >Predator</text>
+<circle cx="140" cy="250" r="26" fill="white" stroke="#333" stroke-width="2"/>
+<text x="140" y="255" font-size="14" text-anchor="middle" font-weight="bold" fill="#222" >G1</text>
+<text x="110" y="222" font-size="12.5" text-anchor="end" font-weight="normal" fill="#555" >Grazer 1</text>
+<circle cx="330" cy="250" r="26" fill="white" stroke="#333" stroke-width="2"/>
+<text x="330" y="255" font-size="14" text-anchor="middle" font-weight="bold" fill="#222" >G2</text>
+<text x="358" y="222" font-size="12.5" text-anchor="start" font-weight="normal" fill="#555" >Grazer 2</text>
+<circle cx="445" cy="330" r="26" fill="white" stroke="#333" stroke-width="2"/>
+<text x="445" y="335" font-size="14" text-anchor="middle" font-weight="bold" fill="#222" >D</text>
+<text x="445" y="374" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#555" >Epifauna</text>
+<circle cx="140" cy="400" r="26" fill="white" stroke="#333" stroke-width="2"/>
+<text x="140" y="405" font-size="14" text-anchor="middle" font-weight="bold" fill="#222" >A</text>
+<text x="140" y="444" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#555" >Alga</text>
+<circle cx="330" cy="410" r="26" fill="#e9c46a" stroke="#333" stroke-width="3.5"/>
+<text x="330" y="415" font-size="14" text-anchor="middle" font-weight="bold" fill="#222" >F</text>
+<text x="330" y="454" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#555" >Foundation sp.</text>
+<text x="235" y="240" font-size="15" text-anchor="middle" font-weight="bold" fill="#c0392b" >−  −</text>
+<text x="235" y="272" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#c0392b" >competition</text>
+<text x="405" y="395" font-size="16" text-anchor="middle" font-weight="bold" fill="#2e8b57" >+</text>
+<text x="382" y="452" font-size="11.5" text-anchor="start" font-weight="normal" fill="#2e8b57" >habitat provision</text>
+<text x="382" y="466" font-size="11.5" text-anchor="start" font-weight="normal" fill="#2e8b57" >(obligate)</text>
+<text x="412" y="272" font-size="14" text-anchor="middle" font-weight="bold" fill="#2e8b57" >+ +</text>
+<text x="445" y="258" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#2e8b57" >mutualism</text>
+<line x1="45" y1="505" x2="95" y2="505" stroke="#444444" stroke-width="2.2"  marker-end="url(#aT)"/>
+<text x="108" y="510" font-size="13" text-anchor="start" font-weight="normal" fill="#222" >Trophic: prey → predator (sets the prey rule)</text>
+<line x1="45" y1="531" x2="95" y2="531" stroke="#2e8b57" stroke-width="2.2"  marker-end="url(#aP)"/>
+<text x="108" y="536" font-size="13" text-anchor="start" font-weight="normal" fill="#222" >Positive effect (mutualism, facilitation, commensalism)</text>
+<line x1="45" y1="557" x2="95" y2="557" stroke="#c0392b" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#aN)" marker-start="url(#aN)"/>
+<text x="108" y="562" font-size="13" text-anchor="start" font-weight="normal" fill="#222" >Negative effect (competition, amensalism)</text>
+<circle cx="70" cy="585" r="10" fill="#e9c46a" stroke="#333" stroke-width="3"/>
+<text x="108" y="590" font-size="13" text-anchor="start" font-weight="normal" fill="#222" >Foundation species (obligate host of its dependents)</text>
+<rect x="530" y="78" width="460" height="100" rx="8" fill="white" stroke="#1d6fa5" stroke-width="2"/>
+<rect x="530" y="78" width="8" height="100" rx="3" fill="#1d6fa5"/>
+<text x="552" y="104" font-size="16" text-anchor="start" font-weight="bold" fill="#1d6fa5" >Colonization</text>
+<text x="976" y="104" font-size="16" text-anchor="end" font-weight="bold" fill="#222" >rate  m</text>
+<text x="552" y="130" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >A species arrives from the metaweb; its links with</text>
+<text x="552" y="151" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >the species already present are realized.</text>
+<rect x="530" y="194" width="460" height="168" rx="8" fill="white" stroke="#c0392b" stroke-width="2"/>
+<rect x="530" y="194" width="8" height="168" rx="3" fill="#c0392b"/>
+<text x="552" y="220" font-size="16" text-anchor="start" font-weight="bold" fill="#c0392b" >Extinction</text>
+<text x="976" y="220" font-size="16" text-anchor="end" font-weight="bold" fill="#222" ></text>
+<text x="552" y="254" font-size="19" text-anchor="start" font-weight="bold" fill="#222" >eᵢ(t) = eᵢ · exp( β₋ f⁻ᵢ(t) − β₊ f⁺ᵢ(t) )</text>
+<text x="552" y="286" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >f⁺ᵢ, f⁻ᵢ : fractions of the positive and negative</text>
+<text x="552" y="307" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >partners of species i that are present now.</text>
+<text x="552" y="332" font-size="13.5" text-anchor="start" font-weight="normal" fill="#555" >Partners change eᵢ by at most a factor exp(β).</text>
+<rect x="530" y="378" width="460" height="128" rx="8" fill="white" stroke="#7b4fa0" stroke-width="2"/>
+<rect x="530" y="378" width="8" height="128" rx="3" fill="#7b4fa0"/>
+<text x="552" y="404" font-size="16" text-anchor="start" font-weight="bold" fill="#7b4fa0" >Secondary extinction</text>
+<text x="976" y="404" font-size="16" text-anchor="end" font-weight="bold" fill="#222" >rate  se</text>
+<text x="552" y="430" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >• a consumer with no prey present, or</text>
+<text x="552" y="451" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >• a dependent species with none of its</text>
+<text x="570" y="472" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >obligate hosts present (e.g. foundation sp.).</text>
+<rect x="530" y="524" width="460" height="78" rx="8" fill="#f0f0f0" stroke="#cccccc"/>
+<text x="546" y="550" font-size="13.5" text-anchor="start" font-weight="bold" fill="#222" >β₊ = β₋ = 0 and no obligate dependence:</text>
+<text x="546" y="572" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >the trophic model, metaWebNetAssemblyCT().</text>
+<text x="546" y="593" font-size="13.5" text-anchor="start" font-weight="normal" fill="#555" >Events are simulated one at a time (Gillespie).</text>
+<rect x="1110" y="110" width="330" height="310" fill="white" stroke="#999"/>
+<line x1="1110" y1="420.0" x2="1440" y2="420.0" stroke="#e5e5e5"/>
+<text x="1102" y="425.0" font-size="13" text-anchor="end" font-weight="normal" fill="#222" >0.1</text>
+<line x1="1110" y1="346.0" x2="1440" y2="346.0" stroke="#e5e5e5"/>
+<text x="1102" y="351.0462055184523" font-size="13" text-anchor="end" font-weight="normal" fill="#222" >0.3</text>
+<line x1="1110" y1="265.0" x2="1440" y2="265.0" stroke="#e5e5e5"/>
+<text x="1102" y="270.0" font-size="13" text-anchor="end" font-weight="normal" fill="#222" >1</text>
+<line x1="1110" y1="191.0" x2="1440" y2="191.0" stroke="#e5e5e5"/>
+<text x="1102" y="196.04620551845233" font-size="13" text-anchor="end" font-weight="normal" fill="#222" >3</text>
+<line x1="1110" y1="110.0" x2="1440" y2="110.0" stroke="#e5e5e5"/>
+<text x="1102" y="115.0" font-size="13" text-anchor="end" font-weight="normal" fill="#222" >10</text>
+<line x1="1110" y1="265.0" x2="1440" y2="265.0" stroke="#888" stroke-dasharray="4,3"/>
+<text x="1110" y="440" font-size="13" text-anchor="middle" font-weight="normal" fill="#222" >0</text>
+<text x="1192.5" y="440" font-size="13" text-anchor="middle" font-weight="normal" fill="#222" >0.25</text>
+<text x="1275.0" y="440" font-size="13" text-anchor="middle" font-weight="normal" fill="#222" >0.5</text>
+<text x="1357.5" y="440" font-size="13" text-anchor="middle" font-weight="normal" fill="#222" >0.75</text>
+<text x="1440" y="440" font-size="13" text-anchor="middle" font-weight="normal" fill="#222" >1</text>
+<text x="1275.0" y="464" font-size="14" text-anchor="middle" font-weight="normal" fill="#222" >Fraction of partners present (f⁺ or f⁻)</text>
+<text x="1062" y="265.0" font-size="14" text-anchor="middle" transform="rotate(-90 1062 265.0)">Extinction rate  eᵢ(t) / eᵢ</text>
+<polyline points="1110.0,265.0 1116.6,263.7 1123.2,262.3 1129.8,261.0 1136.4,259.6 1143.0,258.3 1149.6,256.9 1156.2,255.6 1162.8,254.2 1169.4,252.9 1176.0,251.5 1182.6,250.2 1189.2,248.8 1195.8,247.5 1202.4,246.2 1209.0,244.8 1215.6,243.5 1222.2,242.1 1228.8,240.8 1235.4,239.4 1242.0,238.1 1248.6,236.7 1255.2,235.4 1261.8,234.0 1268.4,232.7 1275.0,231.3 1281.6,230.0 1288.2,228.6 1294.8,227.3 1301.4,226.0 1308.0,224.6 1314.6,223.3 1321.2,221.9 1327.8,220.6 1334.4,219.2 1341.0,217.9 1347.6,216.5 1354.2,215.2 1360.8,213.8 1367.4,212.5 1374.0,211.1 1380.6,209.8 1387.2,208.5 1393.8,207.1 1400.4,205.8 1407.0,204.4 1413.6,203.1 1420.2,201.7 1426.8,200.4 1433.4,199.0 1440.0,197.7" fill="none" stroke="#c0392b" stroke-width="3" />
+<polyline points="1110.0,265.0 1116.6,266.3 1123.2,267.7 1129.8,269.0 1136.4,270.4 1143.0,271.7 1149.6,273.1 1156.2,274.4 1162.8,275.8 1169.4,277.1 1176.0,278.5 1182.6,279.8 1189.2,281.2 1195.8,282.5 1202.4,283.8 1209.0,285.2 1215.6,286.5 1222.2,287.9 1228.8,289.2 1235.4,290.6 1242.0,291.9 1248.6,293.3 1255.2,294.6 1261.8,296.0 1268.4,297.3 1275.0,298.7 1281.6,300.0 1288.2,301.4 1294.8,302.7 1301.4,304.0 1308.0,305.4 1314.6,306.7 1321.2,308.1 1327.8,309.4 1334.4,310.8 1341.0,312.1 1347.6,313.5 1354.2,314.8 1360.8,316.2 1367.4,317.5 1374.0,318.9 1380.6,320.2 1387.2,321.5 1393.8,322.9 1400.4,324.2 1407.0,325.6 1413.6,326.9 1420.2,328.3 1426.8,329.6 1433.4,331.0 1440.0,332.3" fill="none" stroke="#2e8b57" stroke-width="3" />
+<polyline points="1110.0,265.0 1116.6,262.3 1123.2,259.6 1129.8,256.9 1136.4,254.2 1143.0,251.5 1149.6,248.8 1156.2,246.2 1162.8,243.5 1169.4,240.8 1176.0,238.1 1182.6,235.4 1189.2,232.7 1195.8,230.0 1202.4,227.3 1209.0,224.6 1215.6,221.9 1222.2,219.2 1228.8,216.5 1235.4,213.8 1242.0,211.1 1248.6,208.5 1255.2,205.8 1261.8,203.1 1268.4,200.4 1275.0,197.7 1281.6,195.0 1288.2,192.3 1294.8,189.6 1301.4,186.9 1308.0,184.2 1314.6,181.5 1321.2,178.8 1327.8,176.1 1334.4,173.5 1341.0,170.8 1347.6,168.1 1354.2,165.4 1360.8,162.7 1367.4,160.0 1374.0,157.3 1380.6,154.6 1387.2,151.9 1393.8,149.2 1400.4,146.5 1407.0,143.8 1413.6,141.1 1420.2,138.4 1426.8,135.8 1433.4,133.1 1440.0,130.4" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="8,5"/>
+<polyline points="1110.0,265.0 1116.6,267.7 1123.2,270.4 1129.8,273.1 1136.4,275.8 1143.0,278.5 1149.6,281.2 1156.2,283.8 1162.8,286.5 1169.4,289.2 1176.0,291.9 1182.6,294.6 1189.2,297.3 1195.8,300.0 1202.4,302.7 1209.0,305.4 1215.6,308.1 1222.2,310.8 1228.8,313.5 1235.4,316.2 1242.0,318.9 1248.6,321.5 1255.2,324.2 1261.8,326.9 1268.4,329.6 1275.0,332.3 1281.6,335.0 1288.2,337.7 1294.8,340.4 1301.4,343.1 1308.0,345.8 1314.6,348.5 1321.2,351.2 1327.8,353.9 1334.4,356.5 1341.0,359.2 1347.6,361.9 1354.2,364.6 1360.8,367.3 1367.4,370.0 1374.0,372.7 1380.6,375.4 1387.2,378.1 1393.8,380.8 1400.4,383.5 1407.0,386.2 1413.6,388.9 1420.2,391.6 1426.8,394.2 1433.4,396.9 1440.0,399.6" fill="none" stroke="#2e8b57" stroke-width="3" stroke-dasharray="8,5"/>
+<text x="1434" y="120.36871060999192" font-size="13" text-anchor="end" font-weight="normal" fill="#c0392b" >β₋ = 2</text>
+<text x="1434" y="187.68435530499596" font-size="13" text-anchor="end" font-weight="normal" fill="#c0392b" >β₋ = 1</text>
+<text x="1434" y="352.31564469500404" font-size="13" text-anchor="end" font-weight="normal" fill="#2e8b57" >β₊ = 1</text>
+<text x="1434" y="419.6312893900081" font-size="13" text-anchor="end" font-weight="normal" fill="#2e8b57" >β₊ = 2</text>
+<text x="1120" y="150.24378312839218" font-size="13.5" text-anchor="start" font-weight="bold" fill="#c0392b" >negative partners</text>
+<text x="1120" y="388.3614026883317" font-size="13.5" text-anchor="start" font-weight="bold" fill="#2e8b57" >positive partners</text>
+<text x="1050" y="500" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >• Losing a mutualist or host raises the extinction rate;</text>
+<text x="1050" y="522" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >   losing a competitor lowers it.</text>
+<text x="1050" y="548" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >• Effects are normalized by the number of partners,</text>
+<text x="1050" y="570" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >   so species with many partners are not immortal.</text>
+<text x="1050" y="596" font-size="13.5" text-anchor="start" font-weight="normal" fill="#222" >• β is a sensitivity parameter (fit m, e, se for each β).</text>
+</svg>
