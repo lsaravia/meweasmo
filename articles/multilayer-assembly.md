@@ -29,6 +29,19 @@ predator without prey does. With $`\beta_+ = \beta_- = 0`$ and no
 obligate dependence the model is
 [`metaWebNetAssemblyCT()`](https://lsaravia.github.io/meweasmo/reference/metaWebNetAssemblyCT.md).
 
+![Diagram of the multilayer assembly model: a multilayer metaweb, the
+colonization, extinction and secondary extinction events, and the effect
+of the fraction of partners present on the extinction
+rate.](multilayer_assembly_model.png)
+
+**Figure 1.** The multilayer assembly model. **A**: the regional metaweb
+has a trophic layer (prey → predator) and non-trophic layers with
+positive and negative effects; a foundation species (F) is the obligate
+host of a dependent species (D). **B**: the events of the local
+assembly, simulated one at a time. **C**: the extinction rate of a
+species relative to its baseline, as a function of the fraction of its
+negative (red) or positive (green) partners present.
+
 ## The data: a multiplex network of the Chilean rocky intertidal
 
 The `multiweb` package includes the network of Kéfi et al. (2015), with
