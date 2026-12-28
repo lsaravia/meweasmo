@@ -1,3 +1,12 @@
+# meweasmo 0.4.0
+
+## Changes
+
+* `metaWebNetAssemblyGLV()` draws the number of events of each process (immigration, births,
+  deaths and interactions) instead of the net change of each species. Before, the demographic
+  stochasticity was strongly underestimated near equilibrium, and so were the extinctions.
+  Results for a given random seed differ from those of previous versions.
+
 # meweasmo 0.3.1
 
 * Documentation of the multilayer model rewritten: how `beta` becomes the matrix `M` of

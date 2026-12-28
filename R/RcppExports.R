@@ -140,12 +140,23 @@ metaWebNetAssemblyCT <- function(metaW, m, e, se, time) {
 #' where \eqn{r_i} is the intrinsic growth rate (`r`), \eqn{A_{ij}}{A_ij} the interaction matrix (`metaW`) 
 #' and \eqn{m_i} a constant immigration rate (`m`). 
 #' 
-#' The model is integrated with the tau-leap method \[1\]: time is divided in steps of size `tau`, 
-#' and in each step the abundance of each species changes by a Poisson distributed number of individuals 
-#' with mean `abs(rate) * tau`, where `rate` is the right hand side of the equation above; 
-#' the change is positive if `rate > 0` and negative otherwise. Abundances are truncated at zero. 
-#' Species are updated sequentially within a step, so a species uses the already updated abundances 
-#' of the species before it. 
+#' The model is integrated with the tau-leap method \\[1\\]: time is divided in steps of size `tau`, 
+#' and in each step the number of events of **each process** is drawn from a Poisson distribution 
+#' with mean equal to its rate times `tau`. The processes are:
+#' * immigration, with rate \eqn{m_i};
+#' * intrinsic births (\eqn{r_i > 0}) or deaths (\eqn{r_i < 0}), with rate \eqn{|r_i| N_i}{|r_i| N_i};
+#' * self-limitation deaths, with rate \eqn{|A_{ii}| N_i^2}{|A_ii| N_i^2} (births if \eqn{A_{ii} > 0}{A_ii > 0});
+#' * predation: an event removes one prey `i` and adds one predator `j`, with rate 
+#'   \eqn{-A_{ij} N_i N_j}{-A_ij N_i N_j}. When the gain of the predator is smaller than the loss of the prey 
+#'   (\eqn{A_{ji} < -A_{ij}}{A_ji < -A_ij}), only the fraction \eqn{A_{ji} / -A_{ij}}{A_ji / -A_ij} 
+#'   of the events adds a predator (the excess is handled in the same way if the gain is greater than the loss);
+#' * the other interactions, one process for each non-zero \eqn{A_{ij}}{A_ij}, with rate 
+#'   \eqn{|A_{ij}| N_i N_j}{|A_ij| N_i N_j}, a birth of `i` if positive or a death if negative.
+#' 
+#' Sampling the processes separately, instead of the net rate of each species, keeps the demographic 
+#' stochasticity when births and deaths are balanced. The number of deaths is limited to the individuals 
+#' available. Processes are updated sequentially within a step, so each one uses the abundances already 
+#' changed by the previous ones. 
 #' 
 #' The signs of the interaction matrix define the type of interaction between species `i` and `j`:
 #' * `metaW[i, j] < 0` and `metaW[j, i] > 0`: predator-prey, `j` is the predator and `i` the prey.

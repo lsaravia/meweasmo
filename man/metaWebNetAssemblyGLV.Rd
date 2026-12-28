@@ -59,12 +59,25 @@ The abundance \eqn{N_i} of species \eqn{i} changes in time according to
 where \eqn{r_i} is the intrinsic growth rate (\code{r}), \eqn{A_{ij}}{A_ij} the interaction matrix (\code{metaW})
 and \eqn{m_i} a constant immigration rate (\code{m}).
 
-The model is integrated with the tau-leap method [1]: time is divided in steps of size \code{tau},
-and in each step the abundance of each species changes by a Poisson distributed number of individuals
-with mean \code{abs(rate) * tau}, where \code{rate} is the right hand side of the equation above;
-the change is positive if \code{rate > 0} and negative otherwise. Abundances are truncated at zero.
-Species are updated sequentially within a step, so a species uses the already updated abundances
-of the species before it.
+The model is integrated with the tau-leap method \[1\]: time is divided in steps of size \code{tau},
+and in each step the number of events of \strong{each process} is drawn from a Poisson distribution
+with mean equal to its rate times \code{tau}. The processes are:
+\itemize{
+\item immigration, with rate \eqn{m_i};
+\item intrinsic births (\eqn{r_i > 0}) or deaths (\eqn{r_i < 0}), with rate \eqn{|r_i| N_i}{|r_i| N_i};
+\item self-limitation deaths, with rate \eqn{|A_{ii}| N_i^2}{|A_ii| N_i^2} (births if \eqn{A_{ii} > 0}{A_ii > 0});
+\item predation: an event removes one prey \code{i} and adds one predator \code{j}, with rate
+\eqn{-A_{ij} N_i N_j}{-A_ij N_i N_j}. When the gain of the predator is smaller than the loss of the prey
+(\eqn{A_{ji} < -A_{ij}}{A_ji < -A_ij}), only the fraction \eqn{A_{ji} / -A_{ij}}{A_ji / -A_ij}
+of the events adds a predator (the excess is handled in the same way if the gain is greater than the loss);
+\item the other interactions, one process for each non-zero \eqn{A_{ij}}{A_ij}, with rate
+\eqn{|A_{ij}| N_i N_j}{|A_ij| N_i N_j}, a birth of \code{i} if positive or a death if negative.
+}
+
+Sampling the processes separately, instead of the net rate of each species, keeps the demographic
+stochasticity when births and deaths are balanced. The number of deaths is limited to the individuals
+available. Processes are updated sequentially within a step, so each one uses the abundances already
+changed by the previous ones.
 
 The signs of the interaction matrix define the type of interaction between species \code{i} and \code{j}:
 \itemize{

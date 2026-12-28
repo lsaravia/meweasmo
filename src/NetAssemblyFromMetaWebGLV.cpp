@@ -10,6 +10,43 @@ using namespace Rcpp;
 
 
 
+// A process of the GLV model: its rate is k * N[a] * N[b] (N[a] or N[b] omitted when negative) 
+// and each event removes one individual of `loss` and/or adds one of `gain`
+struct Process { double k; int a, b, loss, gain; };
+
+static std::vector<Process> buildProcesses(NumericMatrix A, NumericVector r, NumericVector m) {
+  std::vector<Process> P;
+  const int rho = A.nrow();
+  
+  auto add = [&P](double k, int a, int b, int loss, int gain) {
+    if(k>0) P.push_back({k, a, b, loss, gain});
+  };
+  
+  for(int i=0; i<rho; i++) {
+    add(m[i], -1, -1, -1, i);                        // immigration
+    add(r[i], i, -1, -1, i);                         // intrinsic births
+    add(-r[i], i, -1, i, -1);                        // intrinsic deaths
+    add(A(i,i), i, i, -1, i);
+    add(-A(i,i), i, i, i, -1);                       // self-limitation
+    for(int j=0; j<rho; j++) {
+      if(i==j || A(i,j)==0) continue;
+      if(A(i,j)<0 && A(j,i)>0) {                     // j eats i
+        const double loss = -A(i,j), gain = A(j,i);
+        add(std::min(loss,gain), i, j, i, j);        // prey lost and predator born
+        add(loss-gain, i, j, i, -1);                 // prey lost only
+        add(gain-loss, i, j, -1, j);                 // predator born only
+      } else if(A(i,j)>0 && A(j,i)<0) {
+        continue;                                    // i eats j, added when i and j are swapped
+      } else {
+        add(A(i,j), i, j, -1, i);
+        add(-A(i,j), i, j, i, -1);
+      }
+    }
+  }
+  return P;
+}
+
+
 //' Simulation of an Assembly process from a Meta-web with stochastic Generalized Lotka-Volterra dynamics
 //'
 //' Simulates the assembly of a local community from a regional meta-web where the local population 
@@ -25,12 +62,23 @@ using namespace Rcpp;
 //' where \eqn{r_i} is the intrinsic growth rate (`r`), \eqn{A_{ij}}{A_ij} the interaction matrix (`metaW`) 
 //' and \eqn{m_i} a constant immigration rate (`m`). 
 //' 
-//' The model is integrated with the tau-leap method \[1\]: time is divided in steps of size `tau`, 
-//' and in each step the abundance of each species changes by a Poisson distributed number of individuals 
-//' with mean `abs(rate) * tau`, where `rate` is the right hand side of the equation above; 
-//' the change is positive if `rate > 0` and negative otherwise. Abundances are truncated at zero. 
-//' Species are updated sequentially within a step, so a species uses the already updated abundances 
-//' of the species before it. 
+//' The model is integrated with the tau-leap method \\[1\\]: time is divided in steps of size `tau`, 
+//' and in each step the number of events of **each process** is drawn from a Poisson distribution 
+//' with mean equal to its rate times `tau`. The processes are:
+//' * immigration, with rate \eqn{m_i};
+//' * intrinsic births (\eqn{r_i > 0}) or deaths (\eqn{r_i < 0}), with rate \eqn{|r_i| N_i}{|r_i| N_i};
+//' * self-limitation deaths, with rate \eqn{|A_{ii}| N_i^2}{|A_ii| N_i^2} (births if \eqn{A_{ii} > 0}{A_ii > 0});
+//' * predation: an event removes one prey `i` and adds one predator `j`, with rate 
+//'   \eqn{-A_{ij} N_i N_j}{-A_ij N_i N_j}. When the gain of the predator is smaller than the loss of the prey 
+//'   (\eqn{A_{ji} < -A_{ij}}{A_ji < -A_ij}), only the fraction \eqn{A_{ji} / -A_{ij}}{A_ji / -A_ij} 
+//'   of the events adds a predator (the excess is handled in the same way if the gain is greater than the loss);
+//' * the other interactions, one process for each non-zero \eqn{A_{ij}}{A_ij}, with rate 
+//'   \eqn{|A_{ij}| N_i N_j}{|A_ij| N_i N_j}, a birth of `i` if positive or a death if negative.
+//' 
+//' Sampling the processes separately, instead of the net rate of each species, keeps the demographic 
+//' stochasticity when births and deaths are balanced. The number of deaths is limited to the individuals 
+//' available. Processes are updated sequentially within a step, so each one uses the abundances already 
+//' changed by the previous ones. 
 //' 
 //' The signs of the interaction matrix define the type of interaction between species `i` and `j`:
 //' * `metaW[i, j] < 0` and `metaW[j, i] > 0`: predator-prey, `j` is the predator and `i` the prey.
@@ -146,6 +194,7 @@ List metaWebNetAssemblyGLV(NumericMatrix metaW,NumericVector m, NumericVector r,
     
   // Calculate the number of inner steps
   auto tauSteps = 1.0/tau;
+  const std::vector<Process> processes = buildProcesses(metaW, r, m);
   
   for(auto t=1; t<time; ++t){
     
@@ -153,25 +202,21 @@ List metaWebNetAssemblyGLV(NumericMatrix metaW,NumericVector m, NumericVector r,
     
     for(auto n=0; n<tauSteps; ++n){
 
-      // Lotka-Volterra dynamics Tau-leap method 
+      // Lotka-Volterra dynamics Tau-leap method, one Poisson draw for each process
       //  
-      for(auto i=0; i<rho; i++ ) {
+      for(const auto& p : processes) {
 
-        auto tauRate =0.0;
-        
-        for( auto j=0; j<rho; j++) {
-            tauRate +=  Spc[j]*metaW(i,j);
-            }
-        
-        DBG4("Spc[i] r tauRate m ",Spc[i],r[i], tauRate,m[i])
-        tauRate = ((Spc[i]*(r[i]+tauRate))+m[i])*tau;
-        DBG("tauRate ",tauRate)
-        if(tauRate>0)
-          Spc[i] += rpois(1, tauRate)[0];
-        else
-          Spc[i] -= rpois(1, -tauRate)[0];
-        
-        if(Spc[i]<0) Spc[i]=0;
+        double rate = p.k * tau;
+        if(p.a>=0) rate *= Spc[p.a];
+        if(p.b>=0) rate *= Spc[p.b];
+        if(rate<=0) continue;
+
+        double events = R::rpois(rate);
+        if(p.loss>=0) {
+          events = std::min(events, (double) Spc[p.loss]);
+          Spc[p.loss] -= events;
+        }
+        if(p.gain>=0) Spc[p.gain] += events;
         DBG("Populations: ",Spc)
       }
     }

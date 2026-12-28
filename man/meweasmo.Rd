@@ -13,6 +13,7 @@ networks from a metaweb or regional species pool.
 Useful links:
 \itemize{
   \item \url{https://github.com/lsaravia/meweasmo}
+  \item \url{https://lsaravia.github.io/meweasmo/}
   \item Report bugs at \url{https://github.com/lsaravia/meweasmo/issues}
 }
 
