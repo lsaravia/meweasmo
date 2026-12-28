@@ -88,14 +88,35 @@ m_i\$\$ where \\r_i\\ is the intrinsic growth rate (`r`), \\A\_{ij}\\
 the interaction matrix (`metaW`) and \\m_i\\ a constant immigration rate
 (`m`).
 
-The model is integrated with the tau-leap method \[1\]: time is divided
-in steps of size `tau`, and in each step the abundance of each species
-changes by a Poisson distributed number of individuals with mean
-`abs(rate) * tau`, where `rate` is the right hand side of the equation
-above; the change is positive if `rate > 0` and negative otherwise.
-Abundances are truncated at zero. Species are updated sequentially
-within a step, so a species uses the already updated abundances of the
-species before it.
+The model is integrated with the tau-leap method \\1\\: time is divided
+in steps of size `tau`, and in each step the number of events of **each
+process** is drawn from a Poisson distribution with mean equal to its
+rate times `tau`. The processes are:
+
+- immigration, with rate \\m_i\\;
+
+- intrinsic births (\\r_i \> 0\\) or deaths (\\r_i \< 0\\), with rate
+  \\\|r_i\| N_i\\;
+
+- self-limitation deaths, with rate \\\|A\_{ii}\| N_i^2\\ (births if
+  \\A\_{ii} \> 0\\);
+
+- predation: an event removes one prey `i` and adds one predator `j`,
+  with rate \\-A\_{ij} N_i N_j\\. When the gain of the predator is
+  smaller than the loss of the prey (\\A\_{ji} \< -A\_{ij}\\), only the
+  fraction \\A\_{ji} / -A\_{ij}\\ of the events adds a predator (the
+  excess is handled in the same way if the gain is greater than the
+  loss);
+
+- the other interactions, one process for each non-zero \\A\_{ij}\\,
+  with rate \\\|A\_{ij}\| N_i N_j\\, a birth of `i` if positive or a
+  death if negative.
+
+Sampling the processes separately, instead of the net rate of each
+species, keeps the demographic stochasticity when births and deaths are
+balanced. The number of deaths is limited to the individuals available.
+Processes are updated sequentially within a step, so each one uses the
+abundances already changed by the previous ones.
 
 The signs of the interaction matrix define the type of interaction
 between species `i` and `j`:
@@ -146,8 +167,8 @@ out <- metaWebNetAssemblyGLV(A, m = c(0.1, 0.2), r = c(1.5, -0.25), ini = c(0, 0
 matplot(t(out$STime), type = "l", lty = 1, xlab = "Time", ylab = "Abundance")
 
 out$S
-#>  [1] 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 1 1 1 1 2 2 2 2 2 2 2 2
-#> [39] 2 2 1 1 1 1 1 1 1 1 1 1
+#>  [1] 0 0 1 1 1 1 1 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 1 1 1 1 1 1 1 1 2
+#> [39] 2 2 2 2 2 2 2 2 2 2 2 1
 
 # Random meta-web of 20 species, starting from an empty community
 set.seed(1)

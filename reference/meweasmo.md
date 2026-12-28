@@ -9,6 +9,8 @@ Useful links:
 
 - <https://github.com/lsaravia/meweasmo>
 
+- <https://lsaravia.github.io/meweasmo/>
+
 - Report bugs at <https://github.com/lsaravia/meweasmo/issues>
 
 ## Author

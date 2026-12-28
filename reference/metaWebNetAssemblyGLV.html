@@ -19,7 +19,7 @@ by rules but emerge from the dynamics (demographic stochasticity and interaction
 
     <a class="navbar-brand me-2" href="../index.html">meweasmo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,12 +120,21 @@ there is a link from <code>i</code> to <code>j</code> (for predator-prey from th
 $$\frac{dN_i}{dt} = N_i \left( r_i + \sum_j A_{ij} N_j \right) + m_i$$
 where \(r_i\) is the intrinsic growth rate (<code>r</code>), \(A_{ij}\) the interaction matrix (<code>metaW</code>)
 and \(m_i\) a constant immigration rate (<code>m</code>).</p>
-<p>The model is integrated with the tau-leap method [1]: time is divided in steps of size <code>tau</code>,
-and in each step the abundance of each species changes by a Poisson distributed number of individuals
-with mean <code>abs(rate) * tau</code>, where <code>rate</code> is the right hand side of the equation above;
-the change is positive if <code>rate &gt; 0</code> and negative otherwise. Abundances are truncated at zero.
-Species are updated sequentially within a step, so a species uses the already updated abundances
-of the species before it.</p>
+<p>The model is integrated with the tau-leap method \[1\]: time is divided in steps of size <code>tau</code>,
+and in each step the number of events of <strong>each process</strong> is drawn from a Poisson distribution
+with mean equal to its rate times <code>tau</code>. The processes are:</p><ul><li><p>immigration, with rate \(m_i\);</p></li>
+<li><p>intrinsic births (\(r_i &gt; 0\)) or deaths (\(r_i &lt; 0\)), with rate \(|r_i| N_i\);</p></li>
+<li><p>self-limitation deaths, with rate \(|A_{ii}| N_i^2\) (births if \(A_{ii} &gt; 0\));</p></li>
+<li><p>predation: an event removes one prey <code>i</code> and adds one predator <code>j</code>, with rate
+\(-A_{ij} N_i N_j\). When the gain of the predator is smaller than the loss of the prey
+(\(A_{ji} &lt; -A_{ij}\)), only the fraction \(A_{ji} / -A_{ij}\)
+of the events adds a predator (the excess is handled in the same way if the gain is greater than the loss);</p></li>
+<li><p>the other interactions, one process for each non-zero \(A_{ij}\), with rate
+\(|A_{ij}| N_i N_j\), a birth of <code>i</code> if positive or a death if negative.</p></li>
+</ul><p>Sampling the processes separately, instead of the net rate of each species, keeps the demographic
+stochasticity when births and deaths are balanced. The number of deaths is limited to the individuals
+available. Processes are updated sequentially within a step, so each one uses the abundances already
+changed by the previous ones.</p>
 <p>The signs of the interaction matrix define the type of interaction between species <code>i</code> and <code>j</code>:</p><ul><li><p><code>metaW[i, j] &lt; 0</code> and <code>metaW[j, i] &gt; 0</code>: predator-prey, <code>j</code> is the predator and <code>i</code> the prey.</p></li>
 <li><p><code>metaW[i, j] &gt; 0</code> and <code>metaW[j, i] &gt; 0</code>: mutualism.</p></li>
 <li><p><code>metaW[i, j] &lt; 0</code> and <code>metaW[j, i] &lt; 0</code>: competition.</p></li>
@@ -158,8 +167,8 @@ dynamics, <code><a href="generateGLVparmsFromAdj.html">generateGLVparmsFromAdj()
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">STime</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, xlab <span class="op">=</span> <span class="st">"Time"</span>, ylab <span class="op">=</span> <span class="st">"Abundance"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="metaWebNetAssemblyGLV-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="va">out</span><span class="op">$</span><span class="va">S</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 1 1 1 1 2 2 2 2 2 2 2 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [39] 2 2 1 1 1 1 1 1 1 1 1 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0 0 1 1 1 1 1 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 1 1 1 1 1 1 1 1 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [39] 2 2 2 2 2 2 2 2 2 2 2 1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Random meta-web of 20 species, starting from an empty community</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>

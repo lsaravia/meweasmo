@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">meweasmo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="meweasmo-r-package-meta-web-assembly-models">meweasmo R-package: MEta-WEb ASsembly MOdels<a class="anchor" aria-label="anchor" href="#meweasmo-r-package-meta-web-assembly-models"></a>
 </h1></div>
-<p><a href="https://zenodo.org/badge/latestdoi/130283899" class="external-link"><img src="https://zenodo.org/badge/130283899.svg" alt="DOI"></a></p>
+<p><a href="https://doi.org/10.5281/zenodo.3451483" class="external-link"><img src="https://zenodo.org/badge/github/130283899.svg" alt="DOI"></a></p>
 <p>This package simulates the assembly of ecological networks from a regional metaweb. Three main models are implemented; first the trophic theory of island biogeography [2] with the addition that secondary extinctions are not fixed but happen with a defined probability. Second a generalized Lotka-Volterra stochastic model. Third, a multilayer version of the first model in which non-trophic interactions (mutualism, facilitation, competition) change the extinction rates. Species can migrate from the metaweb and establish the ecological interactions specified in the metaweb.</p>
 <p>License: MIT</p>
 <div class="section level2">
@@ -173,7 +173,7 @@
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">A1</span><span class="op">$</span><span class="va">STime</span><span class="op">[</span>,<span class="fl">1000</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1]  218   88  871  137    0 1212</span></span>
+<span><span class="co">#&gt; [1] 169  99   3 162   0 917</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/calcPropInteractionsGLVadjMat.html">calcPropInteractionsGLVadjMat</a></span><span class="op">(</span><span class="va">A</span>,<span class="va">A1</span><span class="op">$</span><span class="va">STime</span><span class="op">[</span>,<span class="fl">1000</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.2857143 0.5714286 0.0000000 0.1428571 0.0000000</span></span></code></pre></div>

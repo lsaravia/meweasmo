@@ -1,6 +1,6 @@
 # meweasmo R-package: MEta-WEb ASsembly MOdels
 
-[![DOI](https://zenodo.org/badge/130283899.svg)](https://zenodo.org/badge/latestdoi/130283899)
+[![DOI](https://zenodo.org/badge/github/130283899.svg)](https://doi.org/10.5281/zenodo.3451483)
 
 This package simulates the assembly of ecological networks from a
 regional metaweb. Three main models are implemented; first the trophic
@@ -191,7 +191,7 @@ A1 <- metaWebNetAssemblyGLV(A,m,r,yini,1000,0.1)
 
 
 A1$STime[,1000]
-#> [1]  218   88  871  137    0 1212
+#> [1] 169  99   3 162   0 917
 
 calcPropInteractionsGLVadjMat(A,A1$STime[,1000])
 #> [1] 0.2857143 0.5714286 0.0000000 0.1428571 0.0000000

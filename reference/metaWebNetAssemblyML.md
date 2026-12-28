@@ -150,5 +150,5 @@ ed <- data.frame(from  = c("alga", "grazer", "alga",       "grazer2", "grazer"),
 r <- metaWebNetAssemblyML(ed, beta = c(pos = 1, neg = 1), m = 0.1, e = 0.05, se = 0.5, time = 100)
 r$STime[, 99]
 #>    alga  grazer grazer2    fish 
-#>       1       1       0       0 
+#>       1       0       1       0 
 ```
