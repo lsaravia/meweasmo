@@ -20,6 +20,10 @@ reference:
   - generateGLVparmsFromAdjR
   - generateRandomGLVadjMat
   - calcPropInteractionsGLVadjMat
+- title: Biomass assembly model
+  contents:
+  - metaWebNetAssemblyBiomass
+  - generateBiomassParms
 - title: Other assembly models
   contents:
   - neutralNetAssembly

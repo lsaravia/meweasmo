@@ -1,15 +1,15 @@
 Package: meweasmo
 Type: Package
 Title: Simulation of metaweb assembly models
-Version: 0.4.0
-Date: 2026-12-28
+Version: 0.5.0
+Date: 2026-12-29
 Authors@R: c(person("Leonardo A.", "Saravia", email = "lsaravia@campus.ungs.edu.ar", role ="cre"))
 Maintainer: Leonardo Saravia <lsaravia@campus.ungs.edu.ar>
 Description: Simulate the assembly of ecological networks from a meta-web: trophic
-    and multilayer (trophic and non-trophic) colonization-extinction models and generalized
-    Lotka-Volterra models.
+    and multilayer (trophic and non-trophic) colonization-extinction models, generalized
+    Lotka-Volterra models and a bioenergetic model with biomass dynamics.
 License: MIT + file LICENSE
-Imports: Rcpp (>= 0.12.16)
+Imports: Rcpp (>= 0.12.16), utils
 LinkingTo: Rcpp
 URL: https://github.com/lsaravia/meweasmo, https://lsaravia.github.io/meweasmo/
 BugReports: https://github.com/lsaravia/meweasmo/issues
