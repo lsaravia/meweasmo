@@ -9,6 +9,8 @@
   (bioenergetic consumer-resource model, tau-leap by processes).
 - [`generateBiomassParms()`](https://lsaravia.github.io/meweasmo/reference/generateBiomassParms.md):
   its parameters from body masses, following Schneider et al. (2012).
+- New article
+  [`vignette("biomass-assembly")`](https://lsaravia.github.io/meweasmo/articles/biomass-assembly.md).
 
 ## meweasmo 0.4.0
 
