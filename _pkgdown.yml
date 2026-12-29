@@ -36,4 +36,5 @@ articles:
 - title: Articles
   navbar: ~
   contents:
+  - biomass-assembly
   - multilayer-assembly

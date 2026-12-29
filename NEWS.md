@@ -5,6 +5,7 @@
 * `metaWebNetAssemblyBiomass()`: stochastic assembly from a meta-web with biomass dynamics
   (bioenergetic consumer-resource model, tau-leap by processes).
 * `generateBiomassParms()`: its parameters from body masses, following Schneider et al. (2012).
+* New article `vignette("biomass-assembly")`.
 
 # meweasmo 0.4.0
 
