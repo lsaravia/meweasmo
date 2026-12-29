@@ -1,5 +1,15 @@
 # Changelog
 
+## meweasmo 0.5.0
+
+### New features
+
+- [`metaWebNetAssemblyBiomass()`](https://lsaravia.github.io/meweasmo/reference/metaWebNetAssemblyBiomass.md):
+  stochastic assembly from a meta-web with biomass dynamics
+  (bioenergetic consumer-resource model, tau-leap by processes).
+- [`generateBiomassParms()`](https://lsaravia.github.io/meweasmo/reference/generateBiomassParms.md):
+  its parameters from body masses, following Schneider et al. (2012).
+
 ## meweasmo 0.4.0
 
 ### Changes

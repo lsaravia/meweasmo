@@ -265,6 +265,13 @@ ggplot(df1, aes(time,N,colour=Species)) + geom_point(size=0.1) +  theme_bw() + s
   : Calculate the proportion of interactions types in a Lotka-Volterra
   adjacency matrix
 
+## Biomass assembly model
+
+- [`metaWebNetAssemblyBiomass()`](https://lsaravia.github.io/meweasmo/reference/metaWebNetAssemblyBiomass.md)
+  : Stochastic assembly from a meta-web with biomass dynamics
+- [`generateBiomassParms()`](https://lsaravia.github.io/meweasmo/reference/generateBiomassParms.md)
+  : Parameters of the biomass assembly model from body masses
+
 ## Other assembly models
 
 - [`neutralNetAssembly()`](https://lsaravia.github.io/meweasmo/reference/neutralNetAssembly.md)
