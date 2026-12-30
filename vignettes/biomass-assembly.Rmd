@@ -155,6 +155,91 @@ plot(rep(m, each = 5), as.vector(richness), log = "x", pch = 1,
 lines(m, colMeans(richness))
 ```
 
+## Detritus
+
+Without detritus, non-predatory deaths and the food that is not assimilated leave the system. A detritus pool is
+one more node of the meta-web, without resources and without growth, that the detritivores eat like any other
+resource. There can be several pools, and two matrices `[source, pool]` give the fraction of each flow that they
+receive: `parms$toDetritus` ($D$) for the non-predatory deaths and `parms$unassimilated` ($U$) for what is not
+assimilated. What is not assigned leaves the system. For a pool $k$:
+
+$$\frac{dB_k}{dt} = m_k w_k + \sum_i D_{ik}\,\text{deaths}_i + \sum_i U_{ik}\,(1 - e_i) \sum_j \Phi_{ij}
+- \sum_j \Phi_{kj} - d_k B_k - s_k B_k^2$$
+
+Here $m_k w_k$ is the input from outside and $d_k$ the decomposition rate. The deaths of a species are
+$d_i B_i + s_i B_i^2$, the losses above $K_i$ in producers and its remains if it goes extinct. When the source
+is another pool they are what decomposes, so $D$ can also move detritus from one pool to another.
+
+We add to the meta-web a pool of fresh detritus (15), a pool of aged detritus (16) and two detritivores (17, 18)
+that eat both and are eaten by the carnivores:
+
+```{r detritus-web}
+fresh <- 15
+aged <- 16
+detritivores <- 17:18
+living <- c(1:S, detritivores)
+
+metaD <- matrix(FALSE, S + 4, S + 4)
+metaD[1:S, 1:S] <- metaW
+metaD[c(fresh, aged), detritivores] <- TRUE
+metaD[detritivores, which(level == 3)] <- TRUE
+
+wD <- c(w, 1, 1, 8, 12)     # for the pools, w is only the size of the packets
+pd <- generateBiomassParms(metaD, wD, K = 1000 * area, m = 0.02, temperature = 20,
+                           constants = list(r0 = 0.5, d0 = 0.01, timeUnit = 24,
+                                            a0 = 0.1 / area, c0 = 1 / area))
+pools <- c(fresh, aged)
+pd$r[pools] <- 0
+pd$m[pools] <- 0            # no input from outside
+pd$s[pools] <- 0
+pd$d[pools] <- c(0.1, 0.01) # decomposition rates, per day
+
+pd$toDetritus <- pd$unassimilated <- matrix(0, S + 4, S + 4)
+pd$toDetritus[living, fresh] <- 1      # the dead go to fresh detritus
+pd$toDetritus[fresh, aged] <- 0.5      # half of what decomposes becomes aged
+pd$unassimilated[, aged] <- 1          # faeces go to aged detritus
+```
+
+`generateBiomassParms()` treats the pools as producers, because they have no resources, so their growth,
+immigration and mortality have to be set by hand.
+
+```{r detritus-run, fig.alt = "Biomass of the two detritus pools and the two detritivores through time."}
+set.seed(2)
+outD <- metaWebNetAssemblyBiomass(metaD, pd, ini = 0, time = 1000, tau = 0.05)
+
+nodes <- c(fresh, aged, detritivores)
+colsD <- c("tan3", "tan4", "purple", "orchid")
+BD <- outD$B[nodes, ]
+BD[BD == 0] <- NA
+matplot(t(BD), type = "l", lty = 1, log = "y", col = colsD, xlab = "Time (days)", ylab = "Biomass (mg)")
+legend("topleft", c("Fresh detritus", "Aged detritus", "Detritivore 17", "Detritivore 18"),
+       col = colsD, lty = 1, bty = "n")
+```
+
+The pools grow until what they receive balances decomposition and consumption; aged detritus, that decomposes
+more slowly, ends up much larger. The detritivores are far from depleting them: they are kept down by the
+carnivores, with repeated outbreaks and local extinctions.
+
+`outD$detritus` has the totals over the simulation of the deaths of each node, what was eaten of it and not
+assimilated, and what it received from the cycle:
+
+```{r detritus-totals}
+round(outD$detritus[pools, ])
+```
+
+The mass balance holds, and `export` now has only what was not assigned to a pool:
+
+```{r detritus-balance}
+bal <- outD$balance[1000, ]
+c(change = sum(outD$B[, 1000]),
+  budget = unname(bal["production"] + bal["immigration"] - bal["respiration"] - bal["export"]))
+```
+
+The pools do not go extinct (`theta` is not applied to them), and they are counted as species and as resources
+in `outD$S` and `outD$L`. Their `w` should be small compared with their biomass: a pool smaller than one packet
+loses biomass more slowly than its rates say. Nutrients are not recycled, so the producers do not depend on the
+detritus.
+
 ## Choosing the step
 
 `tau` must be small enough for the fastest per capita rate: the product of both should be below 0.1, and small
@@ -163,9 +248,7 @@ compare the averages of several simulations.
 
 ## Not yet included
 
-Detritus pools can be added with `parms$toDetritus` and `parms$unassimilated`, see
-`?metaWebNetAssemblyBiomass`. Non-trophic interactions are not implemented: for the latter see
-`vignette("multilayer-assembly")`.
+Non-trophic interactions are not implemented, see `vignette("multilayer-assembly")`.
 
 ## References
 
