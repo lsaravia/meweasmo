@@ -40,6 +40,7 @@
 #' with \eqn{D} = `toDetritus` and \eqn{U} = `unassimilated`. So `m * w` is the external input of
 #' detritus, `d` its decomposition rate, `toDetritus[fresh, aged]` the fraction of the decomposed
 #' fresh detritus that becomes aged, and `w` only the size of the packets, that should be small.
+#' The nodes that receive from the cycle do not go extinct, `theta` is not applied to them.
 #' Detritus nodes are counted in `S` and `L`.
 #'
 #' @param metaW Logical (or 0/1) square matrix, `metaW[i, j]` is `TRUE` if species `j` consumes `i`.

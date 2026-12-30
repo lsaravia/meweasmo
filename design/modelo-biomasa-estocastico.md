@@ -108,6 +108,7 @@ recursos y con `r = 0`, y puede haber varios (por ejemplo fresco y viejo). Dos m
   detrito, es la fracción de lo descompuesto (`d_k D_k`) que pasa al otro nodo.
 - `parms$unassimilated`: fracción de lo consumido del origen y no asimilado.
 
+Los nodos que reciben del ciclo no tienen umbral de extinción.
 `R_D` es `m_k w_k` y `w_D` es `w_k`. La ecuación de arriba es el caso de un solo nodo que recibe todo.
 
 ## 5. Interacciones no tróficas

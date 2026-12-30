@@ -4,7 +4,8 @@
 
 * `metaWebNetAssemblyBiomass()`: optional detritus cycle. `parms$toDetritus` and
   `parms$unassimilated` send the non-predatory deaths and the unassimilated food to one or more
-  detritus nodes, that can decompose from one to another. Without them the results are the same
+  detritus nodes, that can decompose from one to another and are not subject to the extinction
+  threshold. Without them the results are the same
   as before.
 
 # meweasmo 0.5.0

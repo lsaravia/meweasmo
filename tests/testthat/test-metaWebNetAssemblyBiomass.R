@@ -240,3 +240,14 @@ test_that("invalid detritus cycles give an error", {
   bad <- p; bad$unassimilated <- matrix(0, 2, 2)
   expect_error(run(bad), "square matrix")
 })
+
+test_that("detritus received in small amounts is not lost by the extinction threshold", {
+  p <- baseParms(2, w = c(0.01, 1))
+  p$d <- c(0.01, 0)
+  p$toDetritus <- matrix(c(0, 0, 1, 0), 2)
+  set.seed(1)
+  out <- metaWebNetAssemblyBiomass(matrix(FALSE, 2, 2), p, c(20, 0), 201, 0.1)
+  expect_gt(out$B[2, 201], 0)
+  expect_equal(out$B[2, 201], out$detritus$input[2])
+  expect_equal(unname(out$balance[201, "export"]), 0)
+})

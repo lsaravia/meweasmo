@@ -93,6 +93,7 @@ For a detritus node \eqn{k}
 with \eqn{D} = \code{toDetritus} and \eqn{U} = \code{unassimilated}. So \code{m * w} is the external input of
 detritus, \code{d} its decomposition rate, \code{toDetritus[fresh, aged]} the fraction of the decomposed
 fresh detritus that becomes aged, and \code{w} only the size of the packets, that should be small.
+The nodes that receive from the cycle do not go extinct, \code{theta} is not applied to them.
 Detritus nodes are counted in \code{S} and \code{L}.
 }
 \examples{

@@ -41,6 +41,9 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
         if(toDetritus(i,k)>0) { dFrom.push_back(i); dTo.push_back(k); }
         if(unassimilated(i,k)>0) { uFrom.push_back(i); uTo.push_back(k); }
       }
+  std::vector<bool> detritus(S, false);                              // receives from the cycle
+  for(int k : dTo) detritus[k] = true;
+  for(int k : uTo) detritus[k] = true;
   std::vector<double> dead(S), unas(S);                               // in one step
   NumericVector totDead(S), totUnas(S), totInput(S);                  // cumulative
 
@@ -180,8 +183,9 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
           B[i] += im;
           totImm += im;
         }
-        // Extinction
-        if(B[i]>0 && B[i] < theta*w[i]) {
+        // Extinction, not for detritus: it is not a population and it would be
+        // lost when it receives less than theta*w in a step
+        if(!detritus[i] && B[i]>0 && B[i] < theta*w[i]) {
           totExp += B[i];
           dead[i] += B[i];
           B[i] = 0;
