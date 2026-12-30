@@ -242,6 +242,105 @@ and average the richness over the second half of five simulations:</p>
 <p><img src="biomass-assembly_files/figure-html/immigration-1.png" class="r-plt" alt="Mean number of species increases with the immigration rate." width="672"></p>
 </div>
 <div class="section level2">
+<h2 id="detritus">Detritus<a class="anchor" aria-label="anchor" href="#detritus"></a>
+</h2>
+<p>Without detritus, non-predatory deaths and the food that is not
+assimilated leave the system. A detritus pool is one more node of the
+meta-web, without resources and without growth, that the detritivores
+eat like any other resource. There can be several pools, and two
+matrices <code>[source, pool]</code> give the fraction of each flow that
+they receive: <code>parms$toDetritus</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>)
+for the non-predatory deaths and <code>parms$unassimilated</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>)
+for what is not assimilated. What is not assigned leaves the system. For
+a pool
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mi>B</mi><mi>k</mi></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>m</mi><mi>k</mi></msub><msub><mi>w</mi><mi>k</mi></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>D</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">deaths</mtext><mi>i</mi></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>U</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi mathvariant="normal">Φ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi mathvariant="normal">Φ</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>d</mi><mi>k</mi></msub><msub><mi>B</mi><mi>k</mi></msub><mo>−</mo><msub><mi>s</mi><mi>k</mi></msub><msubsup><mi>B</mi><mi>k</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\frac{dB_k}{dt} = m_k w_k + \sum_i D_{ik}\,\text{deaths}_i + \sum_i U_{ik}\,(1 - e_i) \sum_j \Phi_{ij}
+- \sum_j \Phi_{kj} - d_k B_k - s_k B_k^2</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>k</mi></msub><msub><mi>w</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">m_k w_k</annotation></semantics></math>
+is the input from outside and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>k</mi></msub><annotation encoding="application/x-tex">d_k</annotation></semantics></math>
+the decomposition rate. The deaths of a species are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><msub><mi>B</mi><mi>i</mi></msub><mo>+</mo><msub><mi>s</mi><mi>i</mi></msub><msubsup><mi>B</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">d_i B_i + s_i B_i^2</annotation></semantics></math>,
+the losses above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>i</mi></msub><annotation encoding="application/x-tex">K_i</annotation></semantics></math>
+in producers and its remains if it goes extinct. When the source is
+another pool they are what decomposes, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+can also move detritus from one pool to another.</p>
+<p>We add to the meta-web a pool of fresh detritus (15), a pool of aged
+detritus (16) and two detritivores (17, 18) that eat both and are eaten
+by the carnivores:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fresh</span> <span class="op">&lt;-</span> <span class="fl">15</span></span>
+<span><span class="va">aged</span> <span class="op">&lt;-</span> <span class="fl">16</span></span>
+<span><span class="va">detritivores</span> <span class="op">&lt;-</span> <span class="fl">17</span><span class="op">:</span><span class="fl">18</span></span>
+<span><span class="va">living</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">S</span>, <span class="va">detritivores</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">metaD</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="va">S</span> <span class="op">+</span> <span class="fl">4</span>, <span class="va">S</span> <span class="op">+</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">metaD</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">S</span>, <span class="fl">1</span><span class="op">:</span><span class="va">S</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">metaW</span></span>
+<span><span class="va">metaD</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">fresh</span>, <span class="va">aged</span><span class="op">)</span>, <span class="va">detritivores</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
+<span><span class="va">metaD</span><span class="op">[</span><span class="va">detritivores</span>, <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">level</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
+<span></span>
+<span><span class="va">wD</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">w</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">8</span>, <span class="fl">12</span><span class="op">)</span>     <span class="co"># for the pools, w is only the size of the packets</span></span>
+<span><span class="va">pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generateBiomassParms.html">generateBiomassParms</a></span><span class="op">(</span><span class="va">metaD</span>, <span class="va">wD</span>, K <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">area</span>, m <span class="op">=</span> <span class="fl">0.02</span>, temperature <span class="op">=</span> <span class="fl">20</span>,</span>
+<span>                           constants <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>r0 <span class="op">=</span> <span class="fl">0.5</span>, d0 <span class="op">=</span> <span class="fl">0.01</span>, timeUnit <span class="op">=</span> <span class="fl">24</span>,</span>
+<span>                                            a0 <span class="op">=</span> <span class="fl">0.1</span> <span class="op">/</span> <span class="va">area</span>, c0 <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">area</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pools</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">fresh</span>, <span class="va">aged</span><span class="op">)</span></span>
+<span><span class="va">pd</span><span class="op">$</span><span class="va">r</span><span class="op">[</span><span class="va">pools</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">pd</span><span class="op">$</span><span class="va">m</span><span class="op">[</span><span class="va">pools</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span>            <span class="co"># no input from outside</span></span>
+<span><span class="va">pd</span><span class="op">$</span><span class="va">s</span><span class="op">[</span><span class="va">pools</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">pd</span><span class="op">$</span><span class="va">d</span><span class="op">[</span><span class="va">pools</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.01</span><span class="op">)</span> <span class="co"># decomposition rates, per day</span></span>
+<span></span>
+<span><span class="va">pd</span><span class="op">$</span><span class="va">toDetritus</span> <span class="op">&lt;-</span> <span class="va">pd</span><span class="op">$</span><span class="va">unassimilated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">S</span> <span class="op">+</span> <span class="fl">4</span>, <span class="va">S</span> <span class="op">+</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">pd</span><span class="op">$</span><span class="va">toDetritus</span><span class="op">[</span><span class="va">living</span>, <span class="va">fresh</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span>      <span class="co"># the dead go to fresh detritus</span></span>
+<span><span class="va">pd</span><span class="op">$</span><span class="va">toDetritus</span><span class="op">[</span><span class="va">fresh</span>, <span class="va">aged</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.5</span>      <span class="co"># half of what decomposes becomes aged</span></span>
+<span><span class="va">pd</span><span class="op">$</span><span class="va">unassimilated</span><span class="op">[</span>, <span class="va">aged</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span>          <span class="co"># faeces go to aged detritus</span></span></code></pre></div>
+<p><code><a href="../reference/generateBiomassParms.html">generateBiomassParms()</a></code> treats the pools as producers,
+because they have no resources, so their growth, immigration and
+mortality have to be set by hand.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">outD</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/metaWebNetAssemblyBiomass.html">metaWebNetAssemblyBiomass</a></span><span class="op">(</span><span class="va">metaD</span>, <span class="va">pd</span>, ini <span class="op">=</span> <span class="fl">0</span>, time <span class="op">=</span> <span class="fl">1000</span>, tau <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">nodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">fresh</span>, <span class="va">aged</span>, <span class="va">detritivores</span><span class="op">)</span></span>
+<span><span class="va">colsD</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tan3"</span>, <span class="st">"tan4"</span>, <span class="st">"purple"</span>, <span class="st">"orchid"</span><span class="op">)</span></span>
+<span><span class="va">BD</span> <span class="op">&lt;-</span> <span class="va">outD</span><span class="op">$</span><span class="va">B</span><span class="op">[</span><span class="va">nodes</span>, <span class="op">]</span></span>
+<span><span class="va">BD</span><span class="op">[</span><span class="va">BD</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">BD</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, log <span class="op">=</span> <span class="st">"y"</span>, col <span class="op">=</span> <span class="va">colsD</span>, xlab <span class="op">=</span> <span class="st">"Time (days)"</span>, ylab <span class="op">=</span> <span class="st">"Biomass (mg)"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Fresh detritus"</span>, <span class="st">"Aged detritus"</span>, <span class="st">"Detritivore 17"</span>, <span class="st">"Detritivore 18"</span><span class="op">)</span>,</span>
+<span>       col <span class="op">=</span> <span class="va">colsD</span>, lty <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="biomass-assembly_files/figure-html/detritus-run-1.png" class="r-plt" alt="Biomass of the two detritus pools and the two detritivores through time." width="672"></p>
+<p>The pools grow until what they receive balances decomposition and
+consumption; aged detritus, that decomposes more slowly, ends up much
+larger. The detritivores are far from depleting them: they are kept down
+by the carnivores, with repeated outbreaks and local extinctions.</p>
+<p><code>outD$detritus</code> has the totals over the simulation of the
+deaths of each node, what was eaten of it and not assimilated, and what
+it received from the cycle:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">outD</span><span class="op">$</span><span class="va">detritus</span><span class="op">[</span><span class="va">pools</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      deaths unassimilated    input</span></span>
+<span><span class="co">#&gt; 15  4648920         40050  4774622</span></span>
+<span><span class="co">#&gt; 16 16950419        312437 19837458</span></span></code></pre></div>
+<p>The mass balance holds, and <code>export</code> now has only what was
+not assigned to a pool:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bal</span> <span class="op">&lt;-</span> <span class="va">outD</span><span class="op">$</span><span class="va">balance</span><span class="op">[</span><span class="fl">1000</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>change <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">outD</span><span class="op">$</span><span class="va">B</span><span class="op">[</span>, <span class="fl">1000</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  budget <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">bal</span><span class="op">[</span><span class="st">"production"</span><span class="op">]</span> <span class="op">+</span> <span class="va">bal</span><span class="op">[</span><span class="st">"immigration"</span><span class="op">]</span> <span class="op">-</span> <span class="va">bal</span><span class="op">[</span><span class="st">"respiration"</span><span class="op">]</span> <span class="op">-</span> <span class="va">bal</span><span class="op">[</span><span class="st">"export"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  change  budget </span></span>
+<span><span class="co">#&gt; 2844336 2844336</span></span></code></pre></div>
+<p>The pools do not go extinct (<code>theta</code> is not applied to
+them), and they are counted as species and as resources in
+<code>outD$S</code> and <code>outD$L</code>. Their <code>w</code> should
+be small compared with their biomass: a pool smaller than one packet
+loses biomass more slowly than its rates say. Nutrients are not
+recycled, so the producers do not depend on the detritus.</p>
+</div>
+<div class="section level2">
 <h2 id="choosing-the-step">Choosing the step<a class="anchor" aria-label="anchor" href="#choosing-the-step"></a>
 </h2>
 <p><code>tau</code> must be small enough for the fastest per capita
@@ -253,10 +352,7 @@ simulations.</p>
 <div class="section level2">
 <h2 id="not-yet-included">Not yet included<a class="anchor" aria-label="anchor" href="#not-yet-included"></a>
 </h2>
-<p>Detritus pools can be added with <code>parms$toDetritus</code> and
-<code>parms$unassimilated</code>, see
-<code><a href="../reference/metaWebNetAssemblyBiomass.html">?metaWebNetAssemblyBiomass</a></code>. Non-trophic interactions are
-not implemented: for the latter see
+<p>Non-trophic interactions are not implemented, see
 <code><a href="../articles/multilayer-assembly.html">vignette("multilayer-assembly")</a></code>.</p>
 </div>
 <div class="section level2">
