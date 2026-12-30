@@ -49,6 +49,9 @@ metaWebNetAssemblyBiomass(metaW, parms, ini, time, tau = 0.01, theta = 0.5)
 
   - `m`: immigration rate in individuals per unit of time.
 
+  - `toDetritus`, `unassimilated`: optional matrices of the detritus
+    cycle, see Details. Without them there is no cycle.
+
 - ini:
 
   Initial biomass of each species, or a single value for all (0 for an
@@ -85,6 +88,11 @@ A list with:
   `respiration` and `export` at each time. The change of the total
   biomass is `production + immigration - respiration - export`.
 
+- `detritus`: only with a detritus cycle, data frame with one row per
+  species and the total over the simulation of its non-predatory
+  `deaths`, what was eaten of it and `unassimilated`, and the `input` it
+  received from the cycle.
+
 ## Details
 
 The biomass of resource \\i\\ consumed by \\j\\ per unit of time is
@@ -113,8 +121,31 @@ than 1.
 
 The assimilated fraction of the consumption goes to the consumer; the
 rest, the non-predatory deaths and the remains of extinct populations
-leave the system (`export`). A detritus pool and non-trophic
-interactions are not yet implemented.
+leave the system (`export`), unless there is a detritus cycle.
+Non-trophic interactions are not yet implemented.
+
+**Detritus cycle.** Optional. A detritus pool is one more node of
+`metaW`, without resources and with `r = 0`; there can be several, for
+example fresh and aged detritus. Two matrices `[source, detritus node]`
+give the fraction that each node receives, and what is not assigned is
+exported:
+
+- `parms$toDetritus`: of the non-predatory deaths of the source,
+  including its remains if it goes extinct and, in producers, the losses
+  above `K`.
+
+- `parms$unassimilated`: of the biomass eaten of the source and not
+  assimilated.
+
+For a detritus node \\k\\ \$\$\frac{dB_k}{dt} = m_k w_k + \sum_i D\_{ik}
+(d_i B_i + s_i B_i^2 + r_i B_i (B_i/K_i - 1)\_+) + \sum_i U\_{ik} (1 -
+e_i) \sum_j \Phi\_{ij} - \sum_j \Phi\_{kj} - d_k B_k - s_k B_k^2\$\$
+with \\D\\ = `toDetritus` and \\U\\ = `unassimilated`. So `m * w` is the
+external input of detritus, `d` its decomposition rate,
+`toDetritus[fresh, aged]` the fraction of the decomposed fresh detritus
+that becomes aged, and `w` only the size of the packets, that should be
+small. The nodes that receive from the cycle do not go extinct, `theta`
+is not applied to them. Detritus nodes are counted in `S` and `L`.
 
 ## References
 
@@ -141,4 +172,24 @@ parms <- generateBiomassParms(metaW, w = c(0.1, 1, 100), K = 5000, m = 0.01,
 set.seed(1)
 out <- metaWebNetAssemblyBiomass(metaW, parms, ini = 0, time = 500, tau = 0.1)
 matplot(t(out$B), type = "l", lty = 1, xlab = "Time", ylab = "Biomass")
+
+
+# Detritus cycle: plant (1), fresh (2) and aged detritus (3), and a detritivore (4)
+metaW <- matrix(FALSE, 4, 4)
+metaW[2:3, 4] <- TRUE
+parms <- generateBiomassParms(metaW, w = c(0.1, 0.1, 0.1, 1), K = 5000, m = 0,
+                              temperature = 16, constants = list(r0 = 0.005))
+parms$r[2:3] <- 0
+parms$d <- c(0.002, 0.01, 0.001, 0.001)
+parms$toDetritus <- parms$unassimilated <- matrix(0, 4, 4)
+parms$toDetritus[c(1, 4), 2] <- 1    # the dead go to fresh detritus
+parms$toDetritus[2, 3] <- 1          # that decomposes to aged detritus
+parms$unassimilated[2:4, 3] <- 1     # faeces go to aged detritus
+out <- metaWebNetAssemblyBiomass(metaW, parms, ini = c(3000, 100, 100, 50), time = 200, tau = 0.1)
+out$detritus
+#>   deaths unassimilated    input
+#> 1 1318.5         0.000    0.000
+#> 2  744.7        79.585 1331.500
+#> 3   73.7        78.210  902.495
+#> 4   13.0         0.000    0.000
 ```

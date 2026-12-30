@@ -207,8 +207,10 @@ warning is given when it is greater than 1. To check a choice, halve
 
 ## Not yet included
 
-A detritus pool and non-trophic interactions are not implemented: for
-the latter see
+Detritus pools can be added with `parms$toDetritus` and
+`parms$unassimilated`, see
+[`?metaWebNetAssemblyBiomass`](https://lsaravia.github.io/meweasmo/reference/metaWebNetAssemblyBiomass.md).
+Non-trophic interactions are not implemented: for the latter see
 [`vignette("multilayer-assembly")`](https://lsaravia.github.io/meweasmo/articles/multilayer-assembly.md).
 
 ## References

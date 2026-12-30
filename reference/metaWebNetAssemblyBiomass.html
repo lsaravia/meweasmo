@@ -13,7 +13,7 @@ species of different body mass can be combined and biomass is conserved."></head
 
     <a class="navbar-brand me-2" href="../index.html">meweasmo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,6 +75,8 @@ Species without resources are producers.</p></dd>
 <li><p><code>e</code>: assimilation efficiency when each species is the resource.</p></li>
 <li><p><code>x</code>, <code>d</code>, <code>s</code>: metabolic rate, natural mortality and density dependent mortality.</p></li>
 <li><p><code>m</code>: immigration rate in individuals per unit of time.</p></li>
+<li><p><code>toDetritus</code>, <code>unassimilated</code>: optional matrices of the detritus cycle, see Details. Without
+them there is no cycle.</p></li>
 </ul></dd>
 
 
@@ -104,6 +106,9 @@ Species without resources are producers.</p></dd>
 <li><p><code>balance</code>: matrix with the cumulative <code>production</code>, <code>immigration</code>, <code>respiration</code> and
 <code>export</code> at each time. The change of the total biomass is
 <code>production + immigration - respiration - export</code>.</p></li>
+<li><p><code>detritus</code>: only with a detritus cycle, data frame with one row per species and the total over
+the simulation of its non-predatory <code>deaths</code>, what was eaten of it and <code>unassimilated</code>, and the
+<code>input</code> it received from the cycle.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -123,8 +128,21 @@ term is negative (\(B_i &gt; K_i\)) it is sampled as deaths. A species with less
 <p>Choose <code>tau</code> so that the greatest per capita rate times <code>tau</code> is below 0.1; small species
 usually set it. A warning is given if it is greater than 1.</p>
 <p>The assimilated fraction of the consumption goes to the consumer; the rest, the non-predatory
-deaths and the remains of extinct populations leave the system (<code>export</code>). A detritus pool
-and non-trophic interactions are not yet implemented.</p>
+deaths and the remains of extinct populations leave the system (<code>export</code>), unless there is a
+detritus cycle. Non-trophic interactions are not yet implemented.</p>
+<p><strong>Detritus cycle.</strong> Optional. A detritus pool is one more node of <code>metaW</code>, without resources and
+with <code>r = 0</code>; there can be several, for example fresh and aged detritus. Two matrices
+<code>[source, detritus node]</code> give the fraction that each node receives, and what is not assigned
+is exported:</p><ul><li><p><code>parms$toDetritus</code>: of the non-predatory deaths of the source, including its remains if it
+goes extinct and, in producers, the losses above <code>K</code>.</p></li>
+<li><p><code>parms$unassimilated</code>: of the biomass eaten of the source and not assimilated.</p></li>
+</ul><p>For a detritus node \(k\)
+$$\frac{dB_k}{dt} = m_k w_k + \sum_i D_{ik} (d_i B_i + s_i B_i^2 + r_i B_i (B_i/K_i - 1)_+) + \sum_i U_{ik} (1 - e_i) \sum_j \Phi_{ij} - \sum_j \Phi_{kj} - d_k B_k - s_k B_k^2$$
+with \(D\) = <code>toDetritus</code> and \(U\) = <code>unassimilated</code>. So <code>m * w</code> is the external input of
+detritus, <code>d</code> its decomposition rate, <code>toDetritus[fresh, aged]</code> the fraction of the decomposed
+fresh detritus that becomes aged, and <code>w</code> only the size of the packets, that should be small.
+The nodes that receive from the cycle do not go extinct, <code>theta</code> is not applied to them.
+Detritus nodes are counted in <code>S</code> and <code>L</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -149,6 +167,25 @@ determine the consequences of predator loss. Ecology Letters, 15, 436-443.</p></
 <span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">metaWebNetAssemblyBiomass</span><span class="op">(</span><span class="va">metaW</span>, <span class="va">parms</span>, ini <span class="op">=</span> <span class="fl">0</span>, time <span class="op">=</span> <span class="fl">500</span>, tau <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">B</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, xlab <span class="op">=</span> <span class="st">"Time"</span>, ylab <span class="op">=</span> <span class="st">"Biomass"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="metaWebNetAssemblyBiomass-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Detritus cycle: plant (1), fresh (2) and aged detritus (3), and a detritivore (4)</span></span></span>
+<span class="r-in"><span><span class="va">metaW</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">metaW</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="va">parms</span> <span class="op">&lt;-</span> <span class="fu"><a href="generateBiomassParms.html">generateBiomassParms</a></span><span class="op">(</span><span class="va">metaW</span>, w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">1</span><span class="op">)</span>, K <span class="op">=</span> <span class="fl">5000</span>, m <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>                              temperature <span class="op">=</span> <span class="fl">16</span>, constants <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>r0 <span class="op">=</span> <span class="fl">0.005</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">parms</span><span class="op">$</span><span class="va">r</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span></span>
+<span class="r-in"><span><span class="va">parms</span><span class="op">$</span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.002</span>, <span class="fl">0.01</span>, <span class="fl">0.001</span>, <span class="fl">0.001</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">parms</span><span class="op">$</span><span class="va">toDetritus</span> <span class="op">&lt;-</span> <span class="va">parms</span><span class="op">$</span><span class="va">unassimilated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">parms</span><span class="op">$</span><span class="va">toDetritus</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span>    <span class="co"># the dead go to fresh detritus</span></span></span>
+<span class="r-in"><span><span class="va">parms</span><span class="op">$</span><span class="va">toDetritus</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span>          <span class="co"># that decomposes to aged detritus</span></span></span>
+<span class="r-in"><span><span class="va">parms</span><span class="op">$</span><span class="va">unassimilated</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span>     <span class="co"># faeces go to aged detritus</span></span></span>
+<span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">metaWebNetAssemblyBiomass</span><span class="op">(</span><span class="va">metaW</span>, <span class="va">parms</span>, ini <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3000</span>, <span class="fl">100</span>, <span class="fl">100</span>, <span class="fl">50</span><span class="op">)</span>, time <span class="op">=</span> <span class="fl">200</span>, tau <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">out</span><span class="op">$</span><span class="va">detritus</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   deaths unassimilated    input</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1318.5         0.000    0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  744.7        79.585 1331.500</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   73.7        78.210  902.495</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   13.0         0.000    0.000</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
