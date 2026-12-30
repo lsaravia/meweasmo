@@ -147,3 +147,96 @@ test_that("same seed gives the same result and invalid arguments an error", {
   p$K[2] <- 10
   expect_error(metaWebNetAssemblyBiomass(metaW, p, 0, 10), "consumers")
 })
+
+# Detritus cycle: plant (1), fresh (2) and aged detritus (3), detritivore (4)
+cycleParms <- function() {
+  p <- baseParms(4, w = c(0.01, 0.01, 0.01, 0.02))
+  p$r <- c(0.2, 0, 0, 0)
+  p$K <- c(1000, 0, 0, 0)
+  p$a[2:3, 4] <- c(0.002, 0.001)
+  p$h[2:3, 4] <- 0.5
+  p$e <- c(0.5, 0.6, 0.4, 0.8)
+  p$x <- c(0, 0, 0, 0.05)
+  p$d <- c(0.05, 0.03, 0.02, 0.02)
+  p$s <- c(0, 0, 0, 1e-4)
+  p$toDetritus <- p$unassimilated <- matrix(0, 4, 4)
+  p$toDetritus[c(1, 4), 2] <- 1
+  p$toDetritus[2, 3] <- 0.7
+  p$unassimilated[2:3, 3] <- 0.9
+  p
+}
+cycleWeb <- function() {
+  metaW <- matrix(FALSE, 4, 4)
+  metaW[2:3, 4] <- TRUE
+  metaW
+}
+
+test_that("a detritus cycle with zeros gives the same result as no cycle", {
+  p <- cycleParms()
+  p$toDetritus[] <- p$unassimilated[] <- 0
+  p0 <- p[setdiff(names(p), c("toDetritus", "unassimilated"))]
+  ini <- c(500, 100, 100, 50)
+  set.seed(2)
+  a <- metaWebNetAssemblyBiomass(cycleWeb(), p0, ini, 50, 0.1)
+  set.seed(2)
+  b <- metaWebNetAssemblyBiomass(cycleWeb(), p, ini, 50, 0.1)
+  expect_named(a, c("B", "S", "L", "A", "flows", "balance"))
+  expect_identical(a, b[names(a)])
+  expect_equal(b$detritus$input, rep(0, 4))
+})
+
+test_that("the detritus cycle conserves mass and each node receives its fraction", {
+  p <- cycleParms()
+  set.seed(1)
+  out <- metaWebNetAssemblyBiomass(cycleWeb(), p, c(500, 100, 100, 50), 200, 0.1)
+  expect_equal(unname(massBalance(out)), rep(0, 200), tolerance = 1e-6)
+  dt <- out$detritus
+  expect_equal(dt$input, c(0, dt$deaths[1] + dt$deaths[4],
+                           0.7 * dt$deaths[2] + 0.9 * sum(dt$unassimilated[2:3]), 0))
+  expect_equal(unname(out$balance[200, "export"]),
+               sum(dt$deaths) + sum(dt$unassimilated) - sum(dt$input))
+  eaten <- function(i) sum(out$flows$biomass[out$flows$resource == i])
+  expect_equal(dt$unassimilated[2:3], c(0.4 * eaten(2), 0.6 * eaten(3)))
+})
+
+test_that("a closed detritus cycle exports nothing, and one matrix is enough", {
+  p <- baseParms(2)
+  p$d <- c(0.1, 0)
+  p$toDetritus <- matrix(c(0, 0, 1, 0), 2)
+  set.seed(1)
+  out <- metaWebNetAssemblyBiomass(matrix(FALSE, 2, 2), p, c(1000, 0), 200, 0.1)
+  expect_equal(colSums(out$B), rep(1000, 200))
+  expect_equal(out$B[, 200], c(0, 1000))
+  expect_equal(unname(out$balance[200, "export"]), 0)
+})
+
+test_that("the detritus cycle follows the deterministic model", {
+  p <- cycleParms()
+  B <- c(500, 100, 100, 50)
+  dt <- 0.002
+  for (i in 1:150000) {
+    f <- c(0.002, 0.001) * B[2:3]
+    phi <- f * B[4] / (1 + 0.5 * sum(f))
+    dead <- p$d * B + p$s * B^2
+    B <- B + dt * c(0.2 * B[1] * (1 - B[1] / 1000) - dead[1],
+                    dead[1] + dead[4] - phi[1] - dead[2],
+                    0.7 * dead[2] + 0.9 * (0.4 * phi[1] + 0.6 * phi[2]) - phi[2] - dead[3],
+                    0.6 * phi[1] + 0.4 * phi[2] - 0.05 * B[4] - dead[4])
+  }
+  set.seed(1)
+  out <- metaWebNetAssemblyBiomass(cycleWeb(), p, c(500, 100, 100, 50), 301, 0.02)
+  expect_equal(rowMeans(out$B[, 251:301]), B, tolerance = 0.05)
+})
+
+test_that("invalid detritus cycles give an error", {
+  p <- cycleParms()
+  run <- function(p) metaWebNetAssemblyBiomass(cycleWeb(), p, 10, 5, 0.1)
+  bad <- p; bad$toDetritus[1, 3] <- 0.5
+  expect_error(run(bad), "add up to 1")
+  bad <- p; bad$toDetritus[2, 4] <- 0.1
+  expect_error(run(bad), "no resources")
+  bad <- p; bad$unassimilated[2, 1] <- 0.1
+  expect_error(run(bad), "r = 0")
+  bad <- p; bad$unassimilated <- matrix(0, 2, 2)
+  expect_error(run(bad), "square matrix")
+})

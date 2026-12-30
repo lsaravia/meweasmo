@@ -1,8 +1,8 @@
 Package: meweasmo
 Type: Package
 Title: Simulation of metaweb assembly models
-Version: 0.5.0
-Date: 2026-12-29
+Version: 0.6.0
+Date: 2026-12-30
 Authors@R: c(person("Leonardo A.", "Saravia", email = "lsaravia@campus.ungs.edu.ar", role ="cre"))
 Maintainer: Leonardo Saravia <lsaravia@campus.ungs.edu.ar>
 Description: Simulate the assembly of ecological networks from a meta-web: trophic

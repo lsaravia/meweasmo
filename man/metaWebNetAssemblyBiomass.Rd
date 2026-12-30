@@ -21,6 +21,8 @@ Species without resources are producers.}
 \item \code{e}: assimilation efficiency when each species is the resource.
 \item \code{x}, \code{d}, \code{s}: metabolic rate, natural mortality and density dependent mortality.
 \item \code{m}: immigration rate in individuals per unit of time.
+\item \code{toDetritus}, \code{unassimilated}: optional matrices of the detritus cycle, see Details. Without
+them there is no cycle.
 }}
 
 \item{ini}{Initial biomass of each species, or a single value for all (0 for an empty community).}
@@ -42,6 +44,9 @@ A list with:
 \item \code{balance}: matrix with the cumulative \code{production}, \code{immigration}, \code{respiration} and
 \code{export} at each time. The change of the total biomass is
 \code{production + immigration - respiration - export}.
+\item \code{detritus}: only with a detritus cycle, data frame with one row per species and the total over
+the simulation of its non-predatory \code{deaths}, what was eaten of it and \code{unassimilated}, and the
+\code{input} it received from the cycle.
 }
 }
 \description{
@@ -70,8 +75,25 @@ Choose \code{tau} so that the greatest per capita rate times \code{tau} is below
 usually set it. A warning is given if it is greater than 1.
 
 The assimilated fraction of the consumption goes to the consumer; the rest, the non-predatory
-deaths and the remains of extinct populations leave the system (\code{export}). A detritus pool
-and non-trophic interactions are not yet implemented.
+deaths and the remains of extinct populations leave the system (\code{export}), unless there is a
+detritus cycle. Non-trophic interactions are not yet implemented.
+
+\strong{Detritus cycle.} Optional. A detritus pool is one more node of \code{metaW}, without resources and
+with \code{r = 0}; there can be several, for example fresh and aged detritus. Two matrices
+\verb{[source, detritus node]} give the fraction that each node receives, and what is not assigned
+is exported:
+\itemize{
+\item \code{parms$toDetritus}: of the non-predatory deaths of the source, including its remains if it
+goes extinct and, in producers, the losses above \code{K}.
+\item \code{parms$unassimilated}: of the biomass eaten of the source and not assimilated.
+}
+
+For a detritus node \eqn{k}
+\deqn{\frac{dB_k}{dt} = m_k w_k + \sum_i D_{ik} (d_i B_i + s_i B_i^2 + r_i B_i (B_i/K_i - 1)_+) + \sum_i U_{ik} (1 - e_i) \sum_j \Phi_{ij} - \sum_j \Phi_{kj} - d_k B_k - s_k B_k^2}{dB_k/dt = m_k w_k + sum_i D_ik (d_i B_i + s_i B_i^2 + r_i B_i max(B_i/K_i - 1, 0)) + sum_i U_ik (1 - e_i) sum_j Phi_ij - sum_j Phi_kj - d_k B_k - s_k B_k^2}
+with \eqn{D} = \code{toDetritus} and \eqn{U} = \code{unassimilated}. So \code{m * w} is the external input of
+detritus, \code{d} its decomposition rate, \code{toDetritus[fresh, aged]} the fraction of the decomposed
+fresh detritus that becomes aged, and \code{w} only the size of the packets, that should be small.
+Detritus nodes are counted in \code{S} and \code{L}.
 }
 \examples{
 metaW <- matrix(FALSE, 3, 3)
@@ -81,6 +103,20 @@ parms <- generateBiomassParms(metaW, w = c(0.1, 1, 100), K = 5000, m = 0.01,
 set.seed(1)
 out <- metaWebNetAssemblyBiomass(metaW, parms, ini = 0, time = 500, tau = 0.1)
 matplot(t(out$B), type = "l", lty = 1, xlab = "Time", ylab = "Biomass")
+
+# Detritus cycle: plant (1), fresh (2) and aged detritus (3), and a detritivore (4)
+metaW <- matrix(FALSE, 4, 4)
+metaW[2:3, 4] <- TRUE
+parms <- generateBiomassParms(metaW, w = c(0.1, 0.1, 0.1, 1), K = 5000, m = 0,
+                              temperature = 16, constants = list(r0 = 0.005))
+parms$r[2:3] <- 0
+parms$d <- c(0.002, 0.01, 0.001, 0.001)
+parms$toDetritus <- parms$unassimilated <- matrix(0, 4, 4)
+parms$toDetritus[c(1, 4), 2] <- 1    # the dead go to fresh detritus
+parms$toDetritus[2, 3] <- 1          # that decomposes to aged detritus
+parms$unassimilated[2:4, 3] <- 1     # faeces go to aged detritus
+out <- metaWebNetAssemblyBiomass(metaW, parms, ini = c(3000, 100, 100, 50), time = 200, tau = 0.1)
+out$detritus
 }
 \references{
 \enumerate{

@@ -5,13 +5,17 @@ using namespace Rcpp;
 
 // Core of metaWebNetAssemblyBiomass(), the arguments are checked by the R function.
 // metaW[i,j] true if j consumes i. ini is the biomass of each species.
+// toDetritus(i,k) and unassimilated(i,k): fractions of the non-predatory deaths of i, and of what is
+// eaten of i and not assimilated, that go to the detritus node k. The rest leaves the system.
+// If cycle is false both are ignored.
 
 // [[Rcpp::export(name = ".biomassAssemblyCore")]]
 List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, NumericVector K,
                          NumericMatrix a, NumericMatrix h, double q, NumericMatrix omega,
                          NumericMatrix delta, NumericVector e, NumericVector x, NumericVector d,
                          NumericVector s, NumericVector m, NumericVector ini, int time,
-                         int steps, double theta) {
+                         int steps, double theta, bool cycle, NumericMatrix toDetritus,
+                         NumericMatrix unassimilated) {
 
   const int S = metaW.nrow();
   const double tau = 1.0 / steps;
@@ -28,6 +32,17 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
         con.push_back(j);
       }
   const int L = res.size();
+
+  // detritus cycle: transfers from a species to a detritus node, with their fraction
+  std::vector<int> dFrom, dTo, uFrom, uTo;
+  if(cycle)
+    for(int i=0; i<S; i++)
+      for(int k=0; k<S; k++) {
+        if(toDetritus(i,k)>0) { dFrom.push_back(i); dTo.push_back(k); }
+        if(unassimilated(i,k)>0) { uFrom.push_back(i); uTo.push_back(k); }
+      }
+  std::vector<double> dead(S), unas(S);                               // in one step
+  NumericVector totDead(S), totUnas(S), totInput(S);                  // cumulative
 
   std::vector<double> B(ini.begin(), ini.end()), phi(L), eaten(L), flow(L, 0.0);
   std::vector<double> production(S), gain(S), metab(S);
@@ -76,6 +91,8 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
 
       std::fill(eaten.begin(), eaten.end(), 0.0);
       std::fill(gain.begin(), gain.end(), 0.0);
+      std::fill(dead.begin(), dead.end(), 0.0);
+      std::fill(unas.begin(), unas.end(), 0.0);
 
       // Metabolism is evaluated with the biomass at the start of the step
       for(int i=0; i<S; i++) metab[i] = x[i] * B[i] * tau;
@@ -129,6 +146,7 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
           }
         }
         totExp += left * unit;
+        dead[i] += left * unit;
         B[i] -= removed;
         if(B[i]<0) B[i] = 0;
       }
@@ -146,6 +164,7 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
         const int i = res[l];
         gain[con[l]] += e[i] * eaten[l];
         totExp += (1 - e[i]) * eaten[l];        // not assimilated
+        unas[i] += (1 - e[i]) * eaten[l];
         flow[l] += eaten[l];
       }
 
@@ -164,7 +183,25 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
         // Extinction
         if(B[i]>0 && B[i] < theta*w[i]) {
           totExp += B[i];
+          dead[i] += B[i];
           B[i] = 0;
+        }
+      }
+
+      // Detritus cycle: what goes to a detritus node is not exported
+      if(cycle) {
+        auto transfer = [&](int k, double amount) {
+          B[k] += amount;
+          totExp -= amount;
+          totInput[k] += amount;
+        };
+        for(size_t l=0; l<dFrom.size(); l++)
+          transfer(dTo[l], toDetritus(dFrom[l],dTo[l]) * dead[dFrom[l]]);
+        for(size_t l=0; l<uFrom.size(); l++)
+          transfer(uTo[l], unassimilated(uFrom[l],uTo[l]) * unas[uFrom[l]]);
+        for(int i=0; i<S; i++) {
+          totDead[i] += dead[i];
+          totUnas[i] += unas[i];
         }
       }
     }
@@ -187,7 +224,7 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
 
   colnames(bal) = CharacterVector::create("production", "immigration", "respiration", "export");
 
-  return List::create(Named("B") = out,
+  List result = List::create(Named("B") = out,
                       Named("S") = Sp,
                       Named("L") = Lk,
                       Named("A") = A,
@@ -196,4 +233,9 @@ List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, 
                                                          Named("consumer") = fCon,
                                                          Named("biomass") = fBio),
                       Named("balance") = bal);
+  if(cycle)
+    result["detritus"] = DataFrame::create(Named("deaths") = totDead,
+                                           Named("unassimilated") = totUnas,
+                                           Named("input") = totInput);
+  return result;
 }

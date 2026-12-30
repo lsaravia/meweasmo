@@ -42,8 +42,8 @@ cascadeNetAssembly <- function(rho, m, q, a, time, BB = 0L) {
     .Call(`_meweasmo_cascadeNetAssembly`, rho, m, q, a, time, BB)
 }
 
-.biomassAssemblyCore <- function(metaW, w, r, K, a, h, q, omega, delta, e, x, d, s, m, ini, time, steps, theta) {
-    .Call(`_meweasmo_biomassAssemblyCore`, metaW, w, r, K, a, h, q, omega, delta, e, x, d, s, m, ini, time, steps, theta)
+.biomassAssemblyCore <- function(metaW, w, r, K, a, h, q, omega, delta, e, x, d, s, m, ini, time, steps, theta, cycle, toDetritus, unassimilated) {
+    .Call(`_meweasmo_biomassAssemblyCore`, metaW, w, r, K, a, h, q, omega, delta, e, x, d, s, m, ini, time, steps, theta, cycle, toDetritus, unassimilated)
 }
 
 #' Simulation of an Assembly process from a Meta-web (discrete time)

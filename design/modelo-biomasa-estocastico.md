@@ -1,6 +1,6 @@
 # Diseño: ensamblado estocástico en biomasa
 
-Borrador, 29 de diciembre de 2026. La etapa 1 está programada; el detrito (sección 4) y las
+Borrador, 29 de diciembre de 2026. Las etapas 1 y 2 (detrito, sección 4) están programadas; las
 interacciones no tróficas (sección 5) todavía no.
 
 ## 1. Objetivo y alcance
@@ -99,6 +99,16 @@ $$\frac{dD}{dt} = R_D + \sum_i (d_i B_i + s_i B_i^2) + \sum_{i \in P} r_i B_i \l
 La suma sobre `i` incluye a `D`: lo que se come y no se asimila vuelve al detrito.
 Los descomponedores consumen `D` con la misma respuesta funcional.
 Sin detrito, las muertes y lo no asimilado salen del sistema.
+
+**Como quedó programado** (30 de diciembre de 2026). El detrito es un nodo más de la metaweb, sin
+recursos y con `r = 0`, y puede haber varios (por ejemplo fresco y viejo). Dos matrices opcionales
+`[origen, nodo de detrito]` reparten los flujos; lo que no se asigna sale del sistema:
+
+- `parms$toDetritus`: fracción de las muertes no depredatorias del origen. Si el origen es
+  detrito, es la fracción de lo descompuesto (`d_k D_k`) que pasa al otro nodo.
+- `parms$unassimilated`: fracción de lo consumido del origen y no asimilado.
+
+`R_D` es `m_k w_k` y `w_D` es `w_k`. La ecuación de arriba es el caso de un solo nodo que recibe todo.
 
 ## 5. Interacciones no tróficas
 

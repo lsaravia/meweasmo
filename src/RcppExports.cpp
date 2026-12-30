@@ -43,8 +43,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // biomassAssemblyCore
-List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, NumericVector K, NumericMatrix a, NumericMatrix h, double q, NumericMatrix omega, NumericMatrix delta, NumericVector e, NumericVector x, NumericVector d, NumericVector s, NumericVector m, NumericVector ini, int time, int steps, double theta);
-RcppExport SEXP _meweasmo_biomassAssemblyCore(SEXP metaWSEXP, SEXP wSEXP, SEXP rSEXP, SEXP KSEXP, SEXP aSEXP, SEXP hSEXP, SEXP qSEXP, SEXP omegaSEXP, SEXP deltaSEXP, SEXP eSEXP, SEXP xSEXP, SEXP dSEXP, SEXP sSEXP, SEXP mSEXP, SEXP iniSEXP, SEXP timeSEXP, SEXP stepsSEXP, SEXP thetaSEXP) {
+List biomassAssemblyCore(LogicalMatrix metaW, NumericVector w, NumericVector r, NumericVector K, NumericMatrix a, NumericMatrix h, double q, NumericMatrix omega, NumericMatrix delta, NumericVector e, NumericVector x, NumericVector d, NumericVector s, NumericVector m, NumericVector ini, int time, int steps, double theta, bool cycle, NumericMatrix toDetritus, NumericMatrix unassimilated);
+RcppExport SEXP _meweasmo_biomassAssemblyCore(SEXP metaWSEXP, SEXP wSEXP, SEXP rSEXP, SEXP KSEXP, SEXP aSEXP, SEXP hSEXP, SEXP qSEXP, SEXP omegaSEXP, SEXP deltaSEXP, SEXP eSEXP, SEXP xSEXP, SEXP dSEXP, SEXP sSEXP, SEXP mSEXP, SEXP iniSEXP, SEXP timeSEXP, SEXP stepsSEXP, SEXP thetaSEXP, SEXP cycleSEXP, SEXP toDetritusSEXP, SEXP unassimilatedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -66,7 +66,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< int >::type time(timeSEXP);
     Rcpp::traits::input_parameter< int >::type steps(stepsSEXP);
     Rcpp::traits::input_parameter< double >::type theta(thetaSEXP);
-    rcpp_result_gen = Rcpp::wrap(biomassAssemblyCore(metaW, w, r, K, a, h, q, omega, delta, e, x, d, s, m, ini, time, steps, theta));
+    Rcpp::traits::input_parameter< bool >::type cycle(cycleSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type toDetritus(toDetritusSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type unassimilated(unassimilatedSEXP);
+    rcpp_result_gen = Rcpp::wrap(biomassAssemblyCore(metaW, w, r, K, a, h, q, omega, delta, e, x, d, s, m, ini, time, steps, theta, cycle, toDetritus, unassimilated));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -180,7 +183,7 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_meweasmo_neutralNetAssembly", (DL_FUNC) &_meweasmo_neutralNetAssembly, 6},
     {"_meweasmo_cascadeNetAssembly", (DL_FUNC) &_meweasmo_cascadeNetAssembly, 6},
-    {"_meweasmo_biomassAssemblyCore", (DL_FUNC) &_meweasmo_biomassAssemblyCore, 18},
+    {"_meweasmo_biomassAssemblyCore", (DL_FUNC) &_meweasmo_biomassAssemblyCore, 21},
     {"_meweasmo_metaWebNetAssembly", (DL_FUNC) &_meweasmo_metaWebNetAssembly, 5},
     {"_meweasmo_metaWebNetAssemblyCT", (DL_FUNC) &_meweasmo_metaWebNetAssemblyCT, 5},
     {"_meweasmo_metaWebNetAssemblyGLV", (DL_FUNC) &_meweasmo_metaWebNetAssemblyGLV, 6},
